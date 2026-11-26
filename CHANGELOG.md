@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## sindri-build 0.11.1
+
+### Fixed
+- `ephemeral.queueUrl` default pointed at `shikigami.shikigami.svc:8080`, the container port; the Service listens on 80
+  (nuwa-app), so KEDA's `/builds/<app>/waiting` polls never reached Shikigami and the 2026-11-17 echo trial of
+  one-job runners failed. Default is now `http://shikigami.shikigami.svc`.
+
 ## sindri-build 0.11.0
 
 ### Changed (breaking: the node needs the three pools first)
