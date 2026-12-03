@@ -57,7 +57,13 @@ network:
   nodeAddress: 10.42.0.1/32 # the node's cni0 address: the kubelet's probes come from it
   host:
     address: 192.168.10.110 # Bahamut
-    ports: [443, 8204, 6443] # Caddy (Gitea's HTTPS), OpenBao, the Kubernetes API
+    ports: [443, 6443] # Caddy (Gitea's HTTPS), the Kubernetes API
+  # OpenBao's pod port on Alexander (OpenBao runs on Alexander's k3s since 2026-12-02): build jobs fetch the app's keys
+  # there (openbao.addr resolves to it through CoreDNS). Only rendered when `build` is on - a check-only runner never
+  # logs in.
+  openbao:
+    address: 192.168.10.111 # Alexander
+    port: 8204
   registry:
     namespace: zot
     port: 5000

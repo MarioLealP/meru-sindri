@@ -88,6 +88,7 @@
         "enabled",
         "nodeAddress",
         "host",
+        "openbao",
         "registry"
       ],
       "properties": {
@@ -116,6 +117,23 @@
               "items": {
                 "type": "integer"
               }
+            }
+          }
+        },
+        "openbao": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address",
+            "port"
+          ],
+          "properties": {
+            "address": {
+              "type": "string",
+              "pattern": "^[0-9.]+$"
+            },
+            "port": {
+              "type": "integer"
             }
           }
         },
