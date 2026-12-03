@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## sindri-build 0.14.0
+
+### Added
+- `ephemeral.ttlSecondsAfterFinished` (default 86400): finished runner Jobs delete themselves a day after they end.
+  The history limits kept the last runner pod of every build namespace for ever, about 30 finished pods on Bahamut
+  (2026-12-03), and with the reboot leftovers that pushed the node over its 170-pod warning.
+
 ## sindri-build 0.13.0
 
 ### Added

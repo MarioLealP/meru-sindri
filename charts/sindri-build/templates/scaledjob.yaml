@@ -17,6 +17,7 @@ spec:
   failedJobsHistoryLimit: 3
   jobTargetRef:
     backoffLimit: 0 # a failed runner leaves its job waiting; the next poll starts a fresh one
+    ttlSecondsAfterFinished: {{ .Values.ephemeral.ttlSecondsAfterFinished }} # a finished runner's pod goes after this; the CI log lives in Gitea
     activeDeadlineSeconds: {{ .Values.ephemeral.activeDeadlineSeconds }}
     template:
       metadata:

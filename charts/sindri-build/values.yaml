@@ -101,3 +101,6 @@ ephemeral:
   pollingInterval: 15 # seconds between KEDA's polls
   maxRunners: 1 # runners at once for this app (each takes one job)
   activeDeadlineSeconds: 7500 # one job's 1h timeout + the runner's grace, with room; raise with runner.timeout
+  # Finished runner Jobs (and their pods) are deleted this long after they end. The history limits alone keep one
+  # finished pod per build namespace for ever (~30 on Bahamut, 2026-12-03), which crowds the node's pod limit.
+  ttlSecondsAfterFinished: 86400
