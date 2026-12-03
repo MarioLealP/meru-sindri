@@ -216,6 +216,10 @@
         "activeDeadlineSeconds": {
           "type": "integer",
           "minimum": 600
+        },
+        "ttlSecondsAfterFinished": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
