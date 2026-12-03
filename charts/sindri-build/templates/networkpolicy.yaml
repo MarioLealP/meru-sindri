@@ -1,8 +1,8 @@
 {{- with .Values.network }}
 {{- if .enabled }}
 # Who the build namespace's pods - the runner and every CI job, which run the code of any pull request - may talk to.
-# In: only the node (the kubelet's probes of the runner). Out: CoreDNS; Gitea, OpenBao and the Kubernetes API on the
-# host; Zot in the cluster; the internet for package downloads. Never the LAN, the router, other namespaces or the
+# In: only the node (the kubelet's probes of the runner). Out: CoreDNS; Gitea and the Kubernetes API on the host;
+# OpenBao on Alexander (build runners only); Zot in the cluster; the internet for package downloads. Never the LAN, the router, other namespaces or the
 # host's other ports.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -29,7 +29,7 @@ spec:
       ports:
         - { protocol: UDP, port: 53 }
         - { protocol: TCP, port: 53 }
-    # The host: Caddy (Gitea's HTTPS, git.clockmost.com), OpenBao, and the Kubernetes API (kube-proxy rewrites
+    # The host: Caddy (Gitea's HTTPS, git.clockmost.com) and the Kubernetes API (kube-proxy rewrites
     # kubernetes.default.svc to it before the policy sees it) - the runner starts each job's pod through it.
     - to:
         - ipBlock:
@@ -38,6 +38,14 @@ spec:
         {{- range .host.ports }}
         - { protocol: TCP, port: {{ . }} }
         {{- end }}
+    {{- if $.Values.build }}
+    # OpenBao (on Alexander): the build and release jobs fetch the app's Zot login and signing key.
+    - to:
+        - ipBlock:
+            cidr: {{ .openbao.address }}/32
+      ports:
+        - { protocol: TCP, port: {{ .openbao.port }} }
+    {{- end }}
     # Zot's pods (zot.clockmost.com is its Service; the policy sees the pod).
     - to:
         - namespaceSelector:

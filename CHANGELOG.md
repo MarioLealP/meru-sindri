@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## sindri-build 0.12.0
+
+### Fixed
+- Build and release jobs could not reach OpenBao after it moved to Alexander (2026-12-02): the NetworkPolicy allowed
+  :8204 only on Bahamut (`network.host`), so every release's key fetch was refused (first seen on caddy's release,
+  2026-12-03). OpenBao is now its own egress rule, `network.openbao` (Alexander 192.168.10.111:8204), rendered only
+  when `build` is on; `network.host.ports` drops 8204. A values file that still lists 8204 in `host.ports` keeps
+  working (one extra allowed port on Bahamut, which nothing answers since the host OpenBao was retired).
+
 ## sindri-build 0.11.1
 
 ### Fixed

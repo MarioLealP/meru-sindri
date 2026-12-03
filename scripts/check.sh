@@ -39,6 +39,8 @@ for unwanted in 'name: signer' 'serviceAccountName: signer' 'BAO_' 'name: openba
     exit 1
   fi
 done
+grep -qF 'port: 8204' out/meru-checks.yaml && { echo "meru-checks: OpenBao egress in a check-only runner" >&2; exit 1; }
+grep -qF 'cidr: 192.168.10.111/32' out/echo.yaml || { echo "echo: no egress to OpenBao on Alexander" >&2; exit 1; }
 grep -qF 'sindri-check:kubernetes://' out/meru-checks.yaml || { echo "meru-checks: no sindri-check label" >&2; exit 1; }
 
 echo "== entrypoint: a stale registration is dropped, a healthy one is kept"
