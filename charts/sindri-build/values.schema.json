@@ -88,6 +88,7 @@
         "enabled",
         "nodeAddress",
         "host",
+        "frontDoor",
         "openbao",
         "registry"
       ],
@@ -117,6 +118,19 @@
               "items": {
                 "type": "integer"
               }
+            }
+          }
+        },
+        "frontDoor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace"
+          ],
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## sindri-build 0.13.0
+
+### Added
+- `network.frontDoor.namespace` (default `caddy`): build namespaces may reach the Caddy pods on 443. At Bahamut's
+  stage-2 cutover the pods take the node's 443, kube-proxy rewrites node:443 to the pod before the policy looks, and
+  the `network.host` ipBlock stops matching Gitea's HTTPS (tested on Alexander 2026-12-03). The host rule stays for
+  the Kubernetes API (6443).
+
 ## sindri-build 0.12.0
 
 ### Fixed

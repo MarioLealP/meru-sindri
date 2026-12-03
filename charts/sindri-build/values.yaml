@@ -58,6 +58,9 @@ network:
   host:
     address: 192.168.10.110 # Bahamut
     ports: [443, 6443] # Caddy (Gitea's HTTPS), the Kubernetes API
+  # The Caddy pods' namespace (Meru/caddy): Gitea's HTTPS once they own the node's 443.
+  frontDoor:
+    namespace: caddy
   # OpenBao's pod port on Alexander (OpenBao runs on Alexander's k3s since 2026-12-02): build jobs fetch the app's keys
   # there (openbao.addr resolves to it through CoreDNS). Only rendered when `build` is on - a check-only runner never
   # logs in.

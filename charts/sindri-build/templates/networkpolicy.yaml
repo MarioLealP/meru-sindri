@@ -38,6 +38,14 @@ spec:
         {{- range .host.ports }}
         - { protocol: TCP, port: {{ . }} }
         {{- end }}
+    # The same Caddy once its pods own the node's 443 (Bahamut's stage-2 cutover): kube-proxy rewrites node:443 to the
+    # Caddy pod before the policy looks, so the ipBlock above stops matching it - only the namespace does.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .frontDoor.namespace }}
+      ports:
+        - { protocol: TCP, port: 443 }
     {{- if $.Values.build }}
     # OpenBao (on Alexander): the build and release jobs fetch the app's Zot login and signing key.
     - to:
