@@ -97,7 +97,14 @@ openbao:
 # Ephemeral runners (audit plan P5.2): instead of the always-on runner, KEDA starts a one-job runner per waiting job.
 ephemeral:
   enabled: false
-  queueUrl: http://shikigami.shikigami.svc # Service port 80 (nuwa-app maps it to the app's 8080); serves GET /builds/<app>/waiting -> {"waiting": n}
+  # The job queue: KEDA's `forgejo-runner` scaler asks Forgejo for Meru/<app>'s jobs (GET
+  # /repos/<owner>/<app>/actions/runners/jobs). Its token (Forgejo robot keda-queue, an owner of Meru with a
+  # read:repository token - Forgejo shows a repo's queue to owners only) is the ClusterTriggerAuthentication below, in
+  # KEDA's namespace.
+  forgejo:
+    address: https://git.clockmost.com
+    owner: Meru
+    authentication: forgejo-queue
   pollingInterval: 15 # seconds between KEDA's polls
   maxRunners: 1 # runners at once for this app (each takes one job)
   activeDeadlineSeconds: 7500 # one job's 1h timeout + the runner's grace, with room; raise with runner.timeout

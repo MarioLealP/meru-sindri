@@ -200,9 +200,30 @@
         "enabled": {
           "type": "boolean"
         },
-        "queueUrl": {
-          "type": "string",
-          "pattern": "^https?://"
+        "forgejo": {
+          "description": "Where KEDA reads this app's job queue (Forgejo, repo <owner>/<app>).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address",
+            "owner",
+            "authentication"
+          ],
+          "properties": {
+            "address": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1
+            },
+            "authentication": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the ClusterTriggerAuthentication holding the queue token."
+            }
+          }
         },
         "pollingInterval": {
           "type": "integer",
