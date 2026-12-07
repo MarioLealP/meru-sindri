@@ -43,6 +43,20 @@ grep -qF 'port: 8204' out/meru-checks.yaml && { echo "meru-checks: OpenBao egres
 grep -qF 'cidr: 192.168.10.111/32' out/echo.yaml || { echo "echo: no egress to OpenBao on Alexander" >&2; exit 1; }
 grep -qF 'sindri-check:kubernetes://' out/meru-checks.yaml || { echo "meru-checks: no sindri-check label" >&2; exit 1; }
 
+echo "== ephemeral: KEDA reads this app's Forgejo queue (its repo, its labels) with the cluster-wide token"
+for want in 'type: forgejo-runner' 'repo: "echo"' 'owner: "Meru"' 'labels: "sindri"' 'kind: ClusterTriggerAuthentication' \
+  'name: "forgejo-queue"'; do
+  grep -qF -- "$want" out/ephemeral.yaml || { echo "ephemeral: '$want' not rendered" >&2; exit 1; }
+done
+grep -qiF 'shikigami' out/ephemeral.yaml && { echo "ephemeral: still asks Shikigami" >&2; exit 1; }
+img="docker.io/library/python@sha256:$(printf '0%.0s' {1..64})"
+labels=$(helm template t "$chart" -n test -f "$chart/ci/ephemeral-values.yaml" --set-string "labels.sindri-check=$img" |
+  grep -F 'labels: "')
+[ "$labels" = '        labels: "sindri,sindri-check"' ] || { echo "ephemeral: labels wrong: $labels" >&2; exit 1; }
+labels=$(helm template t "$chart" -n test -f "$chart/ci/ephemeral-values.yaml" --set build=false \
+  --set-string "labels.sindri-check=$img" | grep -F 'labels: "')
+[ "$labels" = '        labels: "sindri-check"' ] || { echo "ephemeral: check-only labels wrong: $labels" >&2; exit 1; }
+
 echo "== entrypoint: a stale registration is dropped, a healthy one is kept"
 shellcheck charts/sindri-build/files/entrypoint.sh
 grep -qF 'entrypoint.sh' out/echo.yaml || { echo "echo: entrypoint.sh not rendered" >&2; exit 1; }

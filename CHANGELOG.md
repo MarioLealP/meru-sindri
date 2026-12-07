@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## sindri-build 0.15.0
+
+### Changed
+- Ephemeral runners scale on Forgejo's own job queue through KEDA's built-in `forgejo-runner` scaler instead of
+  Shikigami's `/builds/<app>/waiting` (Shikigami is being retired; Forgejo has no `actions/jobs?status=queued`).
+  The trigger reads Meru/<app>'s queue filtered by the runner's label names, with the token from the
+  ClusterTriggerAuthentication `ephemeral.forgejo.authentication` (default `forgejo-queue`, in KEDA's namespace).
+  `ephemeral.queueUrl` is gone; new `ephemeral.forgejo.{address,owner,authentication}`. For the Gitea -> Forgejo
+  switch: apps pin the chart tag, so nothing changes until Meru/meru moves to sindri-build-0.15.0.
+
 ## sindri-build 0.14.0
 
 ### Added

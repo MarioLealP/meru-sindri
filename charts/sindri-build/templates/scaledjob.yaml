@@ -1,7 +1,9 @@
 {{- if .Values.ephemeral.enabled }}
-# Ephemeral runners: no runner waits around. KEDA asks Shikigami how many of this app's Gitea jobs are waiting and
-# starts one Job per waiting job (at most maxRunners). Each Job registers a one-job runner, takes one job, and the
-# runner unregisters and exits. Replaces the always-on Deployment and its registration volume.
+# Ephemeral runners: no runner waits around. KEDA's own Forgejo scaler (`forgejo-runner`) reads this app's job queue
+# straight from Forgejo (Meru/<app> only, the runner's labels) and starts one Job per job (at most maxRunners). Each
+# Job registers a one-job runner, takes one job, and the runner unregisters and exits. Forgejo's queue lists waiting
+# AND running jobs; KEDA's default ScaledJob strategy subtracts the runner Jobs already running, so a running build
+# doesn't start a second runner. Replaces the always-on Deployment and its registration volume.
 apiVersion: keda.sh/v1alpha1
 kind: ScaledJob
 metadata:
@@ -90,9 +92,16 @@ spec:
             emptyDir:
               sizeLimit: 64Mi
   triggers:
-    - type: metrics-api
+    - type: forgejo-runner
       metadata:
-        url: {{ printf "%s/builds/%s/waiting" (trimSuffix "/" .Values.ephemeral.queueUrl) .Values.app | quote }}
-        valueLocation: waiting
-        targetValue: "1"
+        name: {{ printf "sindri-%s" .Values.app | quote }} # required by the scaler; it doesn't change the query
+        address: {{ trimSuffix "/" .Values.ephemeral.forgejo.address | quote }}
+        owner: {{ .Values.ephemeral.forgejo.owner | quote }}
+        repo: {{ .Values.app | quote }}
+        # Forgejo returns a job only when every label it runs on is in this list: the runner's own label names.
+        labels: {{ include "sindri-build.runnerLabelNames" . | quote }}
+      # The queue token lives in KEDA's namespace only (Meru/meru platform/keda), never in this build namespace.
+      authenticationRef:
+        name: {{ .Values.ephemeral.forgejo.authentication | quote }}
+        kind: ClusterTriggerAuthentication
 {{- end }}

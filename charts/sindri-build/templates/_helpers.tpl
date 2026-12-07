@@ -27,6 +27,17 @@ helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
 {{ join "," $labels }}
 {{- end }}
 
+{{/* The runner's label names only (no images), comma-separated: what KEDA's Forgejo scaler filters the queue by. */}}
+{{- define "sindri-build.runnerLabelNames" -}}
+{{- $names := list -}}
+{{- range $label, $image := .Values.labels -}}
+{{- if or $.Values.build (ne $label "sindri") -}}
+{{- $names = append $names $label -}}
+{{- end -}}
+{{- end -}}
+{{ join "," $names }}
+{{- end }}
+
 {{/* A CI job's cost against the node's build budget, in the pools' units (cm-jnxa). Refused when it is above a pool. */}}
 {{- define "sindri-build.costMemory" -}}
 {{- $m := .Values.buildCost.memory | toString -}}
