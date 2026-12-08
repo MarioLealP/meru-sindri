@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## sindri-build 0.16.0
+
+### Changed
+- The runner's registration key comes from `apps/meru/<app>-build/eso/forgejo-registration` (made by the Meru/forgejo
+  robots Job) instead of `sindri-registration` (Gitea's, made by Shikigami): the runners register with Forgejo. The
+  runner image stays Gitea's runner 5.3.0: tested against Forgejo 17.0.2 (ephemeral registration, label declare, a
+  job run to success); its per-job Kubernetes pods are the runner's own, the forge doesn't see them. Switch day only:
+  apps pin the chart tag.
+
 ## sindri-build 0.15.0
 
 ### Changed

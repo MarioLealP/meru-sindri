@@ -19,7 +19,7 @@ spec:
   failedJobsHistoryLimit: 3
   jobTargetRef:
     backoffLimit: 0 # a failed runner leaves its job waiting; the next poll starts a fresh one
-    ttlSecondsAfterFinished: {{ .Values.ephemeral.ttlSecondsAfterFinished }} # a finished runner's pod goes after this; the CI log lives in Gitea
+    ttlSecondsAfterFinished: {{ .Values.ephemeral.ttlSecondsAfterFinished }} # a finished runner's pod goes after this; the CI log lives in Forgejo
     activeDeadlineSeconds: {{ .Values.ephemeral.activeDeadlineSeconds }}
     template:
       metadata:
@@ -54,7 +54,7 @@ spec:
                 value: sindri-{{ .Values.app }}-$(POD_NAME)
               - name: GITEA_RUNNER_LABELS
                 value: {{ include "sindri-build.runnerLabels" . | quote }}
-              - name: GITEA_RUNNER_EPHEMERAL # registered for one job; Gitea drops the runner after it
+              - name: GITEA_RUNNER_EPHEMERAL # registered for one job; the forge drops the runner after it
                 value: "1"
               - name: GITEA_RUNNER_ONCE # the daemon exits after that job
                 value: "1"
