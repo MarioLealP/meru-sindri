@@ -57,8 +57,8 @@ network:
   nodeAddress: 10.42.0.1/32 # the node's cni0 address: the kubelet's probes come from it
   host:
     address: 192.168.10.110 # Bahamut
-    ports: [443, 6443] # Caddy (Gitea's HTTPS), the Kubernetes API
-  # The Caddy pods' namespace (Meru/caddy): Gitea's HTTPS once they own the node's 443.
+    ports: [443, 6443] # Caddy (the forge's HTTPS), the Kubernetes API
+  # The Caddy pods' namespace (Meru/caddy): the forge's HTTPS once they own the node's 443.
   frontDoor:
     namespace: caddy
   # OpenBao's pod port on Alexander (OpenBao runs on Alexander's k3s since 2026-12-02): build jobs fetch the app's keys
@@ -75,7 +75,8 @@ network:
 # `sindri` jobs fetch the app's build keys (Zot login + signing key): role meru-build, keys at
 # apps/meru/<app>-build/build; a job gets a 10-minute token for the `signer` account, usable only with OpenBao
 # (audience), and an in-memory /keys for what it fetches. ESO fills the runner's registration token: role meru-eso,
-# apps/meru/<app>-build/eso/sindri-registration.
+# apps/meru/<app>-build/eso/forgejo-registration
+# (minted by the Meru/forgejo robots Job).
 openbao:
   addr: https://openbao.clockmost.internal:8204
   refreshInterval: 5m # how often ESO re-reads the runner's registration token (apps/meru/<app>-build/eso/)

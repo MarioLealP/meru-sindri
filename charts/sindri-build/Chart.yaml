@@ -1,8 +1,8 @@
 apiVersion: v2
 name: sindri-build
-description: Meru's build namespace for one app - a Gitea runner (Sindri) that runs each job as its own pod.
+description: Meru's build namespace for one app - a Forgejo runner (Sindri) that runs each job as its own pod.
 type: application
-version: 0.15.0
+version: 0.16.0
 appVersion: "5.3.0"
 home: https://git.clockmost.com/Meru/sindri
 sources:
